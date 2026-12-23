@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const path = require('path');
 const pool = require('./db');
 require('dotenv').config();
@@ -86,19 +86,19 @@ app.post('/dashboard/projects', async (req, res) => {
   const { title, description, tech_stack, live_url, repo_url, display_order } = req.body;
   if (!title || !description) return res.redirect('/dashboard');
 
+  const sql =
+    'INSERT INTO projects (title, description, tech_stack, live_url, repo_url, display_order) ' +
+    'VALUES ($1, $2, $3, $4, $5, $6)';
+
   try {
-    await pool.query(
-      INSERT INTO projects (title, description, tech_stack, live_url, repo_url, display_order)
-       VALUES (, , , , , ),
-      [
-        title.trim(),
-        description.trim(),
-        (tech_stack || '').trim() || null,
-        (live_url || '').trim() || null,
-        (repo_url || '').trim() || null,
-        Number.parseInt(display_order, 10) || 0,
-      ]
-    );
+    await pool.query(sql, [
+      title.trim(),
+      description.trim(),
+      (tech_stack || '').trim() || null,
+      (live_url || '').trim() || null,
+      (repo_url || '').trim() || null,
+      Number.parseInt(display_order, 10) || 0,
+    ]);
   } catch (err) {
     console.error('Insert project error:', err);
   }
@@ -117,4 +117,4 @@ app.post('/dashboard/projects/:id/delete', async (req, res) => {
   res.redirect('/dashboard');
 });
 
-app.listen(PORT, () => console.log(Server running on port ));
+app.listen(PORT, () => console.log("Server running on port" ));
