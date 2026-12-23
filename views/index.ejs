@@ -1,0 +1,102 @@
+@"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio CV</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .container { max-width: 860px; margin: 0 auto; padding: 3rem 1.25rem; }
+    header { border-bottom: 1px solid #334155; padding-bottom: 1.5rem; margin-bottom: 2.5rem; }
+    h1 { margin: 0 0 0.25rem; font-size: 2.25rem; }
+    .subtitle { color: var(--accent); font-weight: 600; margin: 0 0 0.75rem; }
+    .muted { color: var(--muted); }
+    section { margin-bottom: 2.5rem; }
+    h2 { font-size: 1.35rem; margin-bottom: 1rem; border-left: 3px solid var(--accent); padding-left: 0.75rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .card { background: var(--card); border: 1px solid #334155; border-radius: 10px; padding: 1.25rem; }
+    .card h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+    .tech { display: inline-block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--accent); }
+    .links { margin-top: 0.75rem; display: flex; gap: 1rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    form { display: grid; gap: 0.75rem; background: var(--card); padding: 1.25rem; border-radius: 10px; border: 1px solid #334155; }
+    input, textarea { width: 100%; padding: 0.7rem; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: var(--text); font: inherit; }
+    button { background: var(--accent); color: #0f172a; font-weight: 700; border: none; border-radius: 6px; padding: 0.75rem 1.25rem; cursor: pointer; width: fit-content; }
+    #status { margin-top: 0.5rem; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Yamikani</h1>
+      <p class="subtitle">Software Developer — Node.js, Express, PostgreSQL</p>
+      <p class="muted">Building server-rendered web applications, APIs, and database-backed tools.</p>
+    </header>
+
+    <section>
+      <h2>Projects</h2>
+      <% if (projects && projects.length > 0) { %>
+        <div class="grid">
+          <% projects.forEach((project) => { %>
+            <article class="card">
+              <h3><%= project.title %></h3>
+              <p class="muted"><%= project.description %></p>
+              <% if (project.tech_stack) { %>
+                <div class="tech"><%= project.tech_stack %></div>
+              <% } %>
+              <div class="links">
+                <% if (project.live_url) { %>
+                  <a href="<%= project.live_url %>" target="_blank" rel="noopener">Live</a>
+                <% } %>
+                <% if (project.repo_url) { %>
+                  <a href="<%= project.repo_url %>" target="_blank" rel="noopener">GitHub</a>
+                <% } %>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p class="muted">No projects found in PostgreSQL yet.</p>
+      <% } %>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <form id="contact-form">
+        <input type="text" name="name" placeholder="Your name" required />
+        <input type="email" name="email" placeholder="Your email" required />
+        <textarea name="message" rows="4" placeholder="Your message" required></textarea>
+        <button type="submit">Send Message</button>
+        <div id="status" class="muted"></div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    const form = document.getElementById('contact-form');
+    const statusEl = document.getElementById('status');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusEl.textContent = 'Sending...';
+      const payload = Object.fromEntries(new FormData(form).entries());
+      try {
+        const res = await fetch('/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        statusEl.textContent = data.msg || (res.ok ? 'Message sent!' : 'Could not send message.');
+        if (res.ok) form.reset();
+      } catch {
+        statusEl.textContent = 'Network error sending message.';
+      }
+    });
+  </script>
+</body>
+</html>
+"@ | Set-Content -Path .\views\index.ejs -Encoding UTF8
