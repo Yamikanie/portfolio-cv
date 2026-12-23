@@ -1,0 +1,39 @@
+<%- include('partials/head', { title: 'About' }) %>
+<%- include('partials/nav', { currentPath: '/about' }) %>
+
+<section class="space-y-6">
+  <div class="glass-card p-8">
+    <h1 class="text-3xl font-bold text-white mb-3">About Me</h1>
+    <p class="text-slate-300 leading-relaxed">
+      Software developer focused on practical Node.js/Express backends, relational data modeling in PostgreSQL,
+      and clean server-rendered interfaces.
+    </p>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="glass-card p-6">
+      <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+        <i data-lucide="cpu" class="w-5 h-5 text-sky-400"></i>
+        <span>Core Stack</span>
+      </h2>
+      <div class="flex flex-wrap gap-2 text-sm">
+        <% ['Node.js', 'Express.js', 'PostgreSQL', 'EJS', 'Tailwind CSS', 'Git & GitHub', 'Render'].forEach(skill => { %>
+          <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-200"><%= skill %></span>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="glass-card p-6">
+      <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+        <i data-lucide="briefcase" class="w-5 h-5 text-sky-400"></i>
+        <span>Experience Highlights</span>
+      </h2>
+      <ul class="space-y-3 text-sm text-slate-300">
+        <li><strong class="text-white">Full-Stack Portfolio Platform</strong> — Built multi-page EJS views with PostgreSQL-backed project CRUD and inquiry storage.</li>
+        <li><strong class="text-white">API &amp; Deployment Workflows</strong> — Managed environment variables, SSL pool connections, and CI deploys on Render.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,38 @@
+<header class="sticky top-0 z-40 backdrop-blur-md bg-slate-950/80 border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 font-semibold tracking-tight text-white">
+        <span class="w-8 h-8 rounded-lg bg-sky-400/15 border border-sky-400/40 flex items-center justify-center text-sky-300">
+          <i data-lucide="terminal" class="w-4 h-4"></i>
+        </span>
+        <span>Yamikani.dev</span>
+      </a>
+  
+      <nav class="hidden md:flex items-center gap-1 text-sm">
+        <% const links = [
+          { href: '/', label: 'Home', icon: 'home' },
+          { href: '/about', label: 'About', icon: 'user' },
+          { href: '/contact', label: 'Contact', icon: 'mail' },
+          { href: '/dashboard', label: 'Dashboard', icon: 'layout-dashboard' }
+        ]; %>
+        <% links.forEach(item => { const active = currentPath === item.href; %>
+          <a href="<%= item.href %>"
+             class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition <%= active ? 'bg-sky-400/15 text-sky-300 font-medium' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' %>">
+            <i data-lucide="<%= item.icon %>" class="w-4 h-4"></i>
+            <span><%= item.label %></span>
+          </a>
+        <% }) %>
+      </nav>
+  
+      <button id="menu-toggle" type="button" class="md:hidden btn-ghost" aria-label="Toggle navigation">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+  
+    <div id="mobile-nav" class="hidden md:hidden border-t border-slate-800 px-5 py-3 space-y-1 bg-slate-950">
+      <a href="/" class="block py-2 text-slate-200">Home</a>
+      <a href="/about" class="block py-2 text-slate-200">About</a>
+      <a href="/contact" class="block py-2 text-slate-200">Contact</a>
+      <a href="/dashboard" class="block py-2 text-slate-200">Dashboard</a>
+    </div>
+  </header>
+  <main class="flex-1 max-w-5xl w-full mx-auto px-5 py-10">

@@ -1,41 +1,58 @@
-const express = require('express');
-const path = require('path');
-const pool = require('./db');
-require('dotenv').config();
+app.get('/about', (req, res) => {
+  res.render('about');
+});
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+app.get('/contact', (req, res) => {
+  res.render('contact');
+});
 
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
-app.use(express.static(path.join(__dirname, 'public')));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-// Home route rendering the CV
-app.get('/', async (req, res) => {
+app.get('/dashboard', async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM projects ORDER BY display_order ASC, id DESC');
-    res.render('index', { projects: result.rows });
+    const [projectsRes, messagesRes] = await Promise.all([
+      pool.query('SELECT * FROM projects ORDER BY display_order ASC, id DESC'),
+      pool.query('SELECT * FROM messages ORDER BY created_at DESC LIMIT 50'),
+    ]);
+    res.render('dashboard', {
+      projects: projectsRes.rows,
+      messages: messagesRes.rows,
+    });
   } catch (err) {
-    console.error('Database error:', err);
-    res.render('index', { projects: [] });
+    console.error('Dashboard error:', err);
+    res.status(500).render('dashboard', { projects: [], messages: [] });
   }
 });
 
-// Contact form endpoint
-app.post('/contact', async (req, res) => {
-  const { name, email, message } = req.body;
+app.post('/dashboard/projects', async (req, res) => {
+  const { title, description, tech_stack, live_url, repo_url, display_order } = req.body;
+  if (!title || !description) return res.redirect('/dashboard');
+
   try {
     await pool.query(
-      'INSERT INTO messages (sender_name, sender_email, message) VALUES ($1, $2, $3)',
-      [name, email, message]
+      `INSERT INTO projects (title, description, tech_stack, live_url, repo_url, display_order)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [
+        title.trim(),
+        description.trim(),
+        (tech_stack || '').trim() || null,
+        (live_url || '').trim() || null,
+        (repo_url || '').trim() || null,
+        Number.parseInt(display_order, 10) || 0,
+      ]
     );
-    res.status(200).json({ success: true, msg: 'Message sent!' });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, msg: 'Error saving message.' });
+    console.error('Insert project error:', err);
   }
+  res.redirect('/dashboard');
 });
 
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.post('/dashboard/projects/:id/delete', async (req, res) => {
+  const id = Number.parseInt(req.params.id, 10);
+  if (Number.isInteger(id)) {
+    try {
+      await pool.query('DELETE FROM projects WHERE id = $1', [id]);
+    } catch (err) {
+      console.error('Delete project error:', err);
+    }
+  }
+  res.redirect('/dashboard');
+});

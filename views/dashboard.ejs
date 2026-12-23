@@ -1,0 +1,65 @@
+<%- include('partials/head', { title: 'Dashboard' }) %>
+<%- include('partials/nav', { currentPath: '/dashboard' }) %>
+
+<section class="space-y-8">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold text-white">CV Dashboard</h1>
+      <p class="text-slate-400 text-sm">Add/remove projects and review recruiter messages.</p>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6">
+    <form action="/dashboard/projects" method="POST" class="glass-card p-6 space-y-3 lg:col-span-1 h-fit">
+      <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+        <i data-lucide="plus-circle" class="w-5 h-5 text-sky-400"></i>
+        <span>Add Project</span>
+      </h2>
+      <input type="text" name="title" required placeholder="Project title" class="input-field" />
+      <textarea name="description" rows="3" required placeholder="Short description" class="input-field"></textarea>
+      <input type="text" name="tech_stack" placeholder="Node.js, PostgreSQL" class="input-field" />
+      <input type="url" name="live_url" placeholder="https://..." class="input-field" />
+      <input type="url" name="repo_url" placeholder="https://github.com/..." class="input-field" />
+      <input type="number" name="display_order" value="0" placeholder="Order" class="input-field" />
+      <button type="submit" class="btn-primary w-full justify-center">Save Project</button>
+    </form>
+
+    <div class="space-y-6 lg:col-span-2">
+      <div class="glass-card p-6">
+        <h2 class="text-lg font-semibold text-white mb-4">Projects (<%= projects.length %>)</h2>
+        <div class="space-y-3">
+          <% projects.forEach(p => { %>
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-start justify-between gap-4">
+              <div>
+                <h3 class="font-semibold text-white"><%= p.title %></h3>
+                <p class="text-sm text-slate-400"><%= p.description %></p>
+              </div>
+              <form action="/dashboard/projects/<%= p.id %>/delete" method="POST">
+                <button type="submit" class="btn-ghost text-rose-300 border-rose-500/30 hover:bg-rose-500/10">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </form>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="glass-card p-6">
+        <h2 class="text-lg font-semibold text-white mb-4">Messages (<%= messages.length %>)</h2>
+        <div class="space-y-3">
+          <% messages.forEach(m => { %>
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+              <div class="flex items-center justify-between text-sm mb-1">
+                <span class="font-semibold text-white"><%= m.sender_name %> &lt;<%= m.sender_email %>&gt;</span>
+                <span class="text-xs text-slate-400"><%= new Date(m.created_at).toLocaleString() %></span>
+              </div>
+              <p class="text-sm text-slate-300"><%= m.message %></p>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
